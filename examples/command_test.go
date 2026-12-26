@@ -1,13 +1,20 @@
 package jq_test
 
 import (
+	"os"
+
+	gloo "github.com/gloo-foo/framework"
+
 	jq "github.com/gloo-foo/cmd-jq/alias"
 )
 
-// ExampleJq shows how to construct a jq filter as a composable Command. The
-// subprocess is not executed here — running it would require a working jq
-// install — so the constructed Command is simply discarded.
 func ExampleJq() {
-	cmd := jq.Jq("-c", ".items[]")
-	_ = cmd
+	// echo '{"items": [1, {"a": 2}]}' | jq -c '.items[]'
+	in := gloo.SliceSource([][]byte{[]byte(`{"items": [1, {"a": 2}]}`)})
+	if _, err := gloo.Run(in, gloo.ByteWriteTo(os.Stdout), jq.Jq("-c", ".items[]")); err != nil {
+		panic(err)
+	}
+	// Output:
+	// 1
+	// {"a":2}
 }
